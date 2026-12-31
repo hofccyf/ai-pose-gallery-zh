@@ -47,5 +47,16 @@ export async function onRequest(context) {
   const jar = {};
   for (const part of (headers['Cookie'] || '').split('; ')) { const i = part.indexOf('='); if (i > 0) jar[part.slice(0, i)] = part; }
   for (const s of (taskRes.headers.get('set-cookie') || '').split(/,(?=[^;]+=)/)) { const kv = s.split(';')[0].trim(); const i = kv.indexOf('='); if (i > 0) jar[kv.slice(0, i)] = kv; }
-  return Response.json({ ...task, cookie: Object.values(jar).join('; ') });
+  const cookie = Object.values(jar).join('; ');
+  if (task.taskId) {
+    headers['Cookie'] = cookie;
+    for (let i = 0; i < 22; i++) {
+      await new Promise(r => setTimeout(r, 5000));
+      try {
+        const s = await (await fetch(base + '/api/ai-photo-editor/status?taskId=' + encodeURIComponent(task.taskId), { headers })).json();
+        if (s.status === 'completed' || s.status === 'failed' || s.image_url || s.result) return Response.json({ ...s, cookie });
+      } catch (e) {}
+    }
+  }
+  return Response.json({ ...task, cookie });
 }
