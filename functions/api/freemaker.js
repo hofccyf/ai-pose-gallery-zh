@@ -31,7 +31,7 @@ export async function onRequest(context) {
     const up = await (await fetch(base + '/api/ai-photo-editor/upload-url', {
       method: 'POST', headers, body: JSON.stringify({ filename: fn, content_type: ct, size: bin.length }),
     })).json();
-    const put = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ct }, body: bin });
+    const put = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ct, 'Content-Length': String(bin.length) }, body: bin.buffer });
     if (!put.ok) return Response.json({ error: 'upload failed ' + put.status }, { status: 502 });
     imageUrl = up.publicUrl;
   }
