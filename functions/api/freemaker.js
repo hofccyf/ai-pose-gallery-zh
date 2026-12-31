@@ -40,8 +40,12 @@ export async function onRequest(context) {
     imageUrl = up.publicUrl;
   }
   if (!imageUrl) return Response.json({ error: 'image required' }, { status: 400 });
-  const task = await (await fetch(base + '/api/ai-photo-editor', {
+  const taskRes = await fetch(base + '/api/ai-photo-editor', {
     method: 'POST', headers, body: JSON.stringify({ image_urls: [imageUrl], prompt, aspect_ratio: body.aspect_ratio || null }),
-  })).json();
-  return Response.json({ ...task, cookie: headers['Cookie'] || '' });
+  });
+  const task = await taskRes.json();
+  const jar = {};
+  for (const part of (headers['Cookie'] || '').split('; ')) { const i = part.indexOf('='); if (i > 0) jar[part.slice(0, i)] = part; }
+  for (const s of (taskRes.headers.get('set-cookie') || '').split(/,(?=[^;]+=)/)) { const kv = s.split(';')[0].trim(); const i = kv.indexOf('='); if (i > 0) jar[kv.slice(0, i)] = kv; }
+  return Response.json({ ...task, cookie: Object.values(jar).join('; ') });
 }
