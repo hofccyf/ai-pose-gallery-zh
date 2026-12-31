@@ -28,11 +28,13 @@ export async function onRequest(context) {
     const bin = Uint8Array.from(atob(body.image_base64), c => c.charCodeAt(0));
     const ct = body.content_type || 'image/png';
     const fn = body.filename || 'input.png';
-    const up = await (await fetch(base + '/api/ai-photo-editor/upload-url', {
+    const upRes = await fetch(base + '/api/ai-photo-editor/upload-url', {
       method: 'POST', headers, body: JSON.stringify({ filename: fn, content_type: ct, size: bin.length }),
-    })).json();
+    });
+    const up = await upRes.json();
+    const cookie = (upRes.headers.get('set-cookie') || '').split(/,(?=[^;]+=)/).map(s => s.split(';')[0].trim()).filter(Boolean).join('; ');
+    if (cookie) headers['Cookie'] = cookie;
     const put = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ct, 'Content-Length': String(bin.length) }, body: bin.buffer });
-    if (url.searchParams.get('debug')) { const head = await fetch(up.publicUrl, { method: 'HEAD' }); return Response.json({ put_status: put.status, public_status: head.status, public_len: head.headers.get('content-length'), size: bin.length }); }
     if (!put.ok) return Response.json({ error: 'upload failed ' + put.status }, { status: 502 });
     imageUrl = up.publicUrl;
   }
