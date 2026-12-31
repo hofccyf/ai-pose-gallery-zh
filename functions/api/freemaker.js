@@ -18,6 +18,7 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   if (request.method === 'GET') {
     const tid = url.searchParams.get('taskId');
+    const ck = request.headers.get('X-FM-Cookie'); if (ck) headers['Cookie'] = ck;
     const r = await fetch(base + '/api/ai-photo-editor/status?taskId=' + encodeURIComponent(tid), { headers });
     return Response.json(await r.json());
   }
@@ -42,5 +43,5 @@ export async function onRequest(context) {
   const task = await (await fetch(base + '/api/ai-photo-editor', {
     method: 'POST', headers, body: JSON.stringify({ image_urls: [imageUrl], prompt, aspect_ratio: body.aspect_ratio || null }),
   })).json();
-  return Response.json(task);
+  return Response.json({ ...task, cookie: headers['Cookie'] || '' });
 }
