@@ -1,5 +1,5 @@
 // AI relay with fallback channels (LuckGod fork only)
-// Order: Adaption -> AgentRouter -> TokenRouter -> rqez. Magpie is LAN-only, excluded.
+// Order: Adaption -> AgentRouter -> TokenRouter -> rqez -> Salgrouter. Magpie is LAN-only, excluded.
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -21,6 +21,7 @@ function channels(env) {
     { name: 'agentrouter', base: env.AR_BASE, key: env.AR_KEY, model: env.AR_MODEL },
     { name: 'tokenrouter', base: env.TR_BASE, key: env.TR_KEY, model: env.TR_MODEL },
     { name: 'rqez', base: env.RQEZ_BASE, key: env.RQEZ_KEY, model: env.RQEZ_MODEL },
+    { name: 'salgrouter', base: env.SALG_BASE, key: env.SALG_KEY, model: env.SALG_MODEL },
   ].filter(c => c.base && c.key);
 }
 export async function onRequest(context) {
